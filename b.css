@@ -1,0 +1,14 @@
+#informasikontak {
+    float: left;
+    margin-left: 20%;
+}
+
+#informasipendidikan {
+    float: right;
+    margin-right: 10%;
+}
+
+#pesan{
+    padding: clear;
+}
+

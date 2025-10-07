@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BNI Mini Dashboard — Interactive</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Inter font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#f7f7fb;
+      --card:#ffffff;
+      --muted:#9aa0a6;
+      --accent:#f68b1e;
+      --soft:#f3f3f5;
+    }
+    *{box-sizing:border-box;font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto, 'Helvetica Neue', Arial;}
+    body{background:var(--bg); color:#111; margin:0; padding:0;}
+    .app-navbar{background:#fff;border-bottom:1px solid #e6e6e6;}
+    .profile-img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+    .container-main{padding:28px 48px;}
+    /* left card area */
+    .card-bni{
+      width:320px;height:180px;border-radius:12px;
+      background:linear-gradient(180deg,#e9b874,#f2c78d);
+      background-image: url('/wallpaperflare.com_wallpaper.jpg'); /* placeholder for pattern if needed */
+      box-shadow:0 6px 18px rgb(255, 255, 255);
+      padding:18px;border:1px solid rgba(255, 255, 255,);
+    }
+    .card-bni .chip{width:44px;height:30px;background:#f0e9e0;border-radius:6px;display:inline-block}
+    .balance-mini{width:130px;height:110px;border-radius:12px;background:linear-gradient(180deg,#ffb97a,#fca66a);display:flex;align-items:center;justify-content:center;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,0.06);}
+    /* total asset */
+    .assets-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:18px;}
+    .asset-item{background:var(--card);padding:12px 14px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 14px rgba(13,13,13,0.04);border:1px solid rgba(0,0,0,0.03);transition:transform .12s ease,box-shadow .12s;}
+    .asset-item:hover{transform:translateY(-4px);box-shadow:0 10px 20px rgba(13,13,13,0.06);}
+    .asset-left{display:flex;flex-direction:column;gap:6px;}
+    .asset-title{font-weight:600}
+    .asset-amount{color:var(--muted);font-size:14px}
+    .asset-badge{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#fff,#fff);box-shadow:inset 0 -2px 6px rgba(0,0,0,0.02)}
+    .asset-badge img{width:30px;height:30px}
+    /* special purple card */
+    .asset-item.purple{background:linear-gradient(180deg,#6f5de7,#8f73f1);color:#fff}
+    .asset-item.purple .asset-amount{color:rgba(255,255,255,0.9)}
+    .asset-item.purple .asset-badge{background:rgba(255,255,255,0.12)}
+    /* lifegoals light */
+    .asset-item.ghost{background:linear-gradient(180deg,#f1eef7,#f5f3fa);color:#5a527a}
+    /* right chart area */
+    .chart-wrapper{background:var(--card);border-radius:12px;padding:20px;border:1px solid rgba(0,0,0,0.03);box-shadow:0 6px 18px rgba(0,0,0,0.04)}
+    .chart-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .chart-values{display:flex;gap:28px;align-items:center}
+    .value-label{font-weight:700;font-size:20px}
+    .value-sub{font-size:13px;color:var(--muted)}
+    .legend-dot{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:8px}
+    .month-buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .month-btn{border-radius:999px;padding:6px 12px;background:#f1f1f1;border:0;font-weight:600}
+    .month-btn.active{background:var(--accent);color:#fff}
+    .filter-icon{font-size:18px;color:var(--muted)}
+    /* transactions */
+    .tx-card{background:var(--card);border-radius:12px;padding:18px;margin-top:18px;border:1px solid rgba(0,0,0,0.03);box-shadow:0 6px 18px rgba(0,0,0,0.03)}
+    .tx-date{font-weight:700;margin-bottom:10px}
+    .tx-item{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #efeff2}
+    .tx-item:last-child{border-bottom:0}
+    .tx-left{display:flex;align-items:center;gap:12px}
+    .tx-ico{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid rgba(0,0,0,0.06);background:#fff}
+    .tx-desc{color:#7a7f85}
+    .tx-amount{font-weight:700}
+    .tx-status{font-size:13px;color:#2ecc71}
+    /* responsive */
+    @media (max-width:991px){
+      .container-main{padding:18px}
+      .card-bni{width:230px;height:150px}
+      .balance-mini{width:110px;height:90px}
+    }
+    @media (max-width:767px){
+      .container-main{padding:12px}
+      .assets-grid{grid-template-columns:1fr}
+      .chart-top{flex-direction:column;align-items:flex-start;gap:8px}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="app-navbar d-flex align-items-center px-4 py-3">
+    <div class="d-flex align-items-center gap-3">
+      <img src="https://i.pravatar.cc/80?img=12" alt="avatar" class="profile-img">
+      <div><strong>Hi Justin,</strong> <div style="font-size:13px;color:var(--muted)">Welcome!</div></div>
+    </div>
+    <div class="ms-auto d-flex align-items-center gap-3">
+      <i class="bi bi-bell fs-5" title="Notifications"></i>
+      <i class="bi bi-person-circle fs-5" title="Profile"></i>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="container-main">
+    <div class="row gx-5">
+      <!-- LEFT COLUMN -->
+      <div class="col-lg-6">
+        <div class="d-flex align-items-start gap-4">
+          <!-- BNI card -->
+          <div>
+            <div class="card-bni">
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <div style="font-weight:700">BNI</div>
+                <img src="https://seeklogo.com/images/B/bni-logo-8A9C9EB53D-seeklogo.com.png" alt="BNI" style="width:42px;height:auto;opacity:.95">
+              </div>
+
+              <div style="margin-top:18px;font-weight:600;font-size:16px">5371 7600 0012 3456</div>
+              <div style="margin-top:8px;font-size:13px;opacity:.95">PUTRA NAGARA</div>
+
+              <!-- master chip at bottom-right -->
+              <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/MasterCard_Logo.svg/512px-MasterCard_Logo.svg.png" alt="mc" style="width:56px;position:absolute;right:14px;bottom:12px;opacity:.95">
+            </div>
+
+            <!-- small carousel dots replication -->
+            <div style="display:flex;gap:8px;align-items:center;margin-top:8px;margin-left:6px">
+              <div style="width:10px;height:10px;border-radius:50%;background:#e6e6e6"></div>
+              <div style="width:10px;height:10px;border-radius:50%;background:#e6e6e6;opacity:.5"></div>
+              <div style="width:10px;height:10px;border-radius:50%;background:#e6e6e6;opacity:.5"></div>
+            </div>
+          </div>
+
+          <!-- Balance small -->
+          <div class="balance-mini">
+            <div style="text-align:center">
+              <div style="font-size:12px;opacity:.95">Balance</div>
+              <div style="font-size:18px;margin-top:6px;font-weight:800">Rp17.580.062</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TOTAL ASSET -->
+        <div style="margin-top:28px;">
+          <h5 style="margin-bottom:12px">Total Asset</h5>
+
+          <div class="assets-grid">
+            <div class="asset-item">
+              <div class="asset-left">
+                <div class="asset-title">Deposito</div>
+                <div class="asset-amount">Rp 15.000.000</div>
+              </div>
+              <div class="asset-badge"><img src="https://img.icons8.com/ios-filled/50/000000/money-bag-euro.png" alt=""></div>
+            </div>
+
+            <div class="asset-item purple">
+              <div class="asset-left">
+                <div class="asset-title">Savings</div>
+                <div class="asset-amount">Rp 15.000.000</div>
+              </div>
+              <div class="asset-badge"><img src="https://img.icons8.com/ios-filled/50/000000/coins.png" alt=""></div>
+            </div>
+
+            <div class="asset-item">
+              <div class="asset-left">
+                <div class="asset-title">Deposito</div>
+                <div class="asset-amount">Rp 15.000.000</div>
+              </div>
+              <div class="asset-badge"><img src="https://img.icons8.com/ios-filled/50/000000/wallet.png" alt=""></div>
+            </div>
+
+            <div class="asset-item">
+              <div class="asset-left">
+                <div class="asset-title">Deposito</div>
+                <div class="asset-amount">Rp 15.000.000</div>
+              </div>
+              <div class="asset-badge"><img src="https://img.icons8.com/ios-filled/50/000000/bank-cards.png" alt=""></div>
+            </div>
+
+            <!-- lifegoals -->
+            <div class="asset-item ghost" style="grid-column:1/-1;margin-top:6px">
+              <div class="asset-left">
+                <div class="asset-title">Lifegoals</div>
+                <div class="asset-amount">Rp. 15.000.000</div>
+              </div>
+              <div class="asset-badge"><img src="https://img.icons8.com/ios-filled/50/000000/target.png" alt=""></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div class="col-lg-6">
+        <div class="chart-wrapper">
+          <div class="chart-top">
+            <div class="chart-values">
+              <div>
+                <div class="value-label" id="incomeValue">Rp17.580.062</div>
+                <div class="value-sub"><span class="legend-dot" style="background:#a6e3a1"></span> Income</div>
+              </div>
+              <div>
+                <div class="value-label text-end" id="outcomeValue">Rp10.580.062</div>
+                <div class="value-sub text-end"><span class="legend-dot" style="background:#f87171"></span> Outcome</div>
+              </div>
+            </div>
+
+            <div style="text-align:center;min-width:200px">
+              <div style="font-size:13px;color:#3b3b3b;font-weight:600">Selisih Rp7.000.000</div>
+            </div>
+          </div>
+
+          <!-- canvas -->
+          <div style="margin-top:14px">
+            <canvas id="mainChart" style="max-height:240px"></canvas>
+          </div>
+
+          <div class="d-flex align-items-center justify-content-between mt-3">
+            <div class="month-buttons" id="monthsWrap">
+              <!-- month buttons inserted by JS -->
+            </div>
+            <div>
+              <i class="bi bi-funnel filter-icon" title="Filter"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- transactions -->
+        <div class="tx-card">
+          <div class="tx-date">31 Mei 2025</div>
+
+          <div class="tx-item">
+            <div class="tx-left">
+              <div class="tx-ico"><i class="bi bi-credit-card-2-front" style="font-size:18px;color:#7a7f85"></i></div>
+              <div>
+                <div style="font-weight:700">QRIS</div>
+                <div class="tx-desc">Warung Kak Ros</div>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <div class="tx-amount text-danger">-Rp25.000</div>
+              <div class="tx-status">Berhasil</div>
+            </div>
+          </div>
+
+          <div class="tx-item">
+            <div class="tx-left">
+              <div class="tx-ico"><i class="bi bi-credit-card-2-front" style="font-size:18px;color:#7a7f85"></i></div>
+              <div>
+                <div style="font-weight:700">QRIS</div>
+                <div class="tx-desc">Warung Kak Ros</div>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <div class="tx-amount text-danger">-Rp25.000</div>
+              <div class="tx-status">Berhasil</div>
+            </div>
+          </div>
+
+          <div style="margin-top:18px" class="tx-date">30 Mei 2025</div>
+
+          <div class="tx-item">
+            <div class="tx-left">
+              <div class="tx-ico"><i class="bi bi-credit-card-2-front" style="font-size:18px;color:#7a7f85"></i></div>
+              <div>
+                <div style="font-weight:700">QRIS</div>
+                <div class="tx-desc">Warung Kak Ros</div>
+              </div>
+            </div>
+            <div style="text-align:right">
+              <div class="tx-amount text-danger">-Rp25.000</div>
+              <div class="tx-status">Berhasil</div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPT: data + Chart -->
+  <script>
+    // sample month datasets (Income & Outcome) — values approximate
+    const monthlyData = {
+      "May": { income: 17580062, outcome: 10580062 },
+      "June": { income: 12900000, outcome: 9800000 },
+      "July": { income: 18850000, outcome: 12300000 },
+      "Aug": { income: 20500000, outcome: 11200000 },
+      "Sept": { income: 16500000, outcome: 16000000 },
+      "Okt": { income: 17800000, outcome: 9700000 },
+      "Nov": { income: 15000000, outcome: 9000000 }
+    };
+
+    // utility for formatting Rp
+    function formatRp(n){
+      return 'Rp' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    // create month buttons
+    const monthsWrap = document.getElementById('monthsWrap');
+    const months = Object.keys(monthlyData);
+    let activeMonth = 'May';
+
+    months.forEach(m=>{
+      const btn = document.createElement('button');
+      btn.className = 'month-btn';
+      btn.innerText = m;
+      btn.dataset.month = m;
+      if(m===activeMonth) btn.classList.add('active');
+      btn.addEventListener('click', ()=> onMonthClick(m, btn));
+      monthsWrap.appendChild(btn);
+    });
+
+    // initial chart
+    const ctx = document.getElementById('mainChart').getContext('2d');
+    const chart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['Income','Outcome'],
+        datasets: [{
+          label: 'Amount',
+          data: [monthlyData[activeMonth].income, monthlyData[activeMonth].outcome],
+          backgroundColor: ['#a6e3a1','#f87171'],
+          borderRadius: 8,
+          barThickness: 56
+        }]
+      },
+      options: {
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => {
+                return formatRp(ctx.parsed.y);
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { display: false },
+            grid: { display: false }
+          },
+          x: { grid: { display: false }, ticks: { font: { weight: 700 } } }
+        },
+        maintainAspectRatio: false,
+        responsive: true
+      }
+    });
+
+    // update value boxes
+    const incomeValueEl = document.getElementById('incomeValue');
+    const outcomeValueEl = document.getElementById('outcomeValue');
+
+    function updateValues(monthKey){
+      const d = monthlyData[monthKey];
+      incomeValueEl.innerText = formatRp(d.income);
+      outcomeValueEl.innerText = formatRp(d.outcome);
+      // update difference label (optional)
+      const diff = d.income - d.outcome;
+      // update chart
+      chart.data.datasets[0].data = [d.income, d.outcome];
+      chart.update();
+    }
+
+    function onMonthClick(month, btnEl){
+      // toggle active button
+      document.querySelectorAll('.month-btn').forEach(b=>b.classList.remove('active'));
+      btnEl.classList.add('active');
+      activeMonth = month;
+      updateValues(month);
+    }
+
+    // initial set
+    updateValues(activeMonth);
+  </script>
+
+</body>
+</html>
